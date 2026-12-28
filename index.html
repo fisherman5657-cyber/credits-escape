@@ -27,10 +27,7 @@
       min-height: 100vh;
       padding: 16px;
     }
-    .app {
-      max-width: 720px;
-      margin: 0 auto;
-    }
+    .app { max-width: 720px; margin: 0 auto; }
     .header {
       border: 1px solid var(--border);
       background: rgba(15, 27, 45, 0.9);
@@ -90,7 +87,8 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .q-title { font-weight: 700; margin-bottom: 8px; font-size: 15px; }
+    .q-title { font-weight: 700; margin-bottom: 8px; font-size: 15px; line-height: 1.5; }
+    .q-note { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
     .choices { display: grid; gap: 8px; }
     .choice-btn {
       text-align: left;
@@ -214,38 +212,53 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "credits_escape_state_v1";
+    const STORAGE_KEY = "credits_escape_state_v3";
 
-    // 第1ステージ：5問クイズ（必要に応じて問題文・選択肢・正解indexを書き換えてください）
     const STAGE1_QUIZ = [
       {
-        q: "Q1. 最初の探索ポイントはどこ？シラバス比較シートのヒントを頼りに選ぼう。",
-        choices: ["台所", "屋上", "駐輪場", "購買"],
-        answer: 0
-      },
-      {
-        q: "Q2. 次の手がかりが隠されている可能性が高い場所は？",
-        choices: ["自販機裏", "机", "体育館", "食堂"],
+        type: "choice",
+        q: "Q1. シラバス比較：次の2つのシラバスの内、おかしな点があるほうはどちらか。",
+        choices: ["A：動態社会学", "B：英米文学演習"],
         answer: 1
       },
       {
-        q: "Q3. 帰り際に確認すべき場所として当てはまるのは？",
-        choices: ["靴箱", "部室", "保健室", "図書館"],
-        answer: 0
+        type: "text",
+        q: "Q2. 次の5つの出来事を古い順（過去 → 現在）に並べ替えよ。アルファベットを繋げて入力せよ（例：ABCDE）。",
+        note: [
+          "A： 「Bling-Bang-Bang-Born」（Creepy Nuts）が大ヒット",
+          "B： 東京オリンピック 開会式",
+          "C： 対話型AI「ChatGPT」が一般公開",
+          "D： 日本で新紙幣（1万円・5千円・千円）の発行開始",
+          "E： 映画『劇場版「鬼滅の刃」無限列車編』公開"
+        ].join("<br>"),
+        placeholder: "例：ABCDE",
+        accept: ["EBCAD"]
       },
       {
-        q: "Q4. 調査で行き詰まったときの正しい行動は？",
-        choices: ["ログアウトする", "司会者にヘルプを求める", "ページを閉じる", "別チームに聞く"],
-        answer: 1
+        type: "text",
+        q: "Q3. いぬ=1 とり=4 うさぎ=1 ねこ=0 うま=？ うまに当てはまる数字は？",
+        placeholder: "数字を入力（例：4）",
+        accept: ["4", "４", "よん", "ヨン"]
       },
       {
-        q: "Q5. 第2ステージで入力する「合言葉・キーワード」は何を集めるため？",
-        choices: ["ミッション表示と手がかり解放", "得点ランキング登録", "退室手続き", "アンケート送信"],
-        answer: 0
+        type: "text",
+        q: "Q4. 「舌＝3、目＝4、鼻＝？」？に入る数字は何？",
+        placeholder: "数字を入力（例：9）",
+        accept: ["9", "９", "きゅう", "キュウ"]
+      },
+      {
+        type: "choice",
+        q: "Q5. KGKのスピリットとして正しい組み合わせは次の内どれか。",
+        choices: [
+          "a. 福祉主義、超協派、学生主体",
+          "b. 福音主義、超教派、学制主体",
+          "c. 福音主義、超教派、学生主体",
+          "d. 副音主義、腸恐破、主事主体"
+        ],
+        answer: 2
       }
     ];
 
-    // 第2ステージ：場所ごとのキーワードと手がかり番号（台所→①、机→②、靴箱→③）
     const STAGE2_SPOTS = [
       {
         id: "kitchen",
@@ -277,6 +290,7 @@
       stage: 1,
       stage1Done: false,
       answers: {},
+      textAnswers: {},
       stage1Msg: "",
       spots: {
         kitchen: { unlocked: false, approved: false, msg: "" },
@@ -294,247 +308,4 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(STORAGE_KEY);
-        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
-      } catch {
-        return defaultState();
-      }
-    }
-
-    function saveState() {
-      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-    }
-
-    function resetProgress() {
-      if (!confirm("進行状況をリセットしますか？")) return;
-      state = defaultState();
-      saveState();
-      render();
-    }
-
-    function renderStepper() {
-      const labels = ["第1段階: クイズ", "第2段階: 探索", "第3段階: 抱負", "第4段階: 認証"];
-      const el = document.getElementById("stepper");
-      el.innerHTML = labels.map((label, idx) => {
-        const num = idx + 1;
-        const isActive = state.stage === num;
-        const isDone =
-          (num === 1 && state.stage1Done) ||
-          (num === 2 && STAGE2_SPOTS.every(s => state.spots[s.id].approved)) ||
-          (num === 3 && state.stage3Done) ||
-          (num === 4 && state.cleared);
-        return `<div class="step-pill ${isActive ? "active" : ""} ${isDone ? "done" : ""}" onclick="goStage(${num})">${label}</div>`;
-      }).join("");
-    }
-
-    function goStage(num) {
-      state.stage = num;
-      saveState();
-      render();
-    }
-
-    function render() {
-      renderStepper();
-      const container = document.getElementById("stageContainer");
-      if (state.stage === 1) container.innerHTML = renderStage1();
-      else if (state.stage === 2) container.innerHTML = renderStage2();
-      else if (state.stage === 3) container.innerHTML = renderStage3();
-      else container.innerHTML = renderStage4();
-    }
-
-    function renderStage1() {
-      const questionsHtml = STAGE1_QUIZ.map((item, qIdx) => {
-        const chosen = state.answers[qIdx];
-        const choicesHtml = item.choices.map((c, cIdx) => `
-          <button class="choice-btn ${chosen === cIdx ? "selected" : ""}" onclick="selectAnswer(${qIdx}, ${cIdx})">
-            ${c}
-          </button>
-        `).join("");
-        return `
-          <div class="q-box">
-            <div class="q-title">${item.q}</div>
-            <div class="choices">${choicesHtml}</div>
-          </div>
-        `;
-      }).join("");
-
-      return `
-        <div class="badge">STAGE 1</div>
-        <h2 style="margin:0 0 6px;">Webクイズ（全5問）</h2>
-        <p class="sub" style="margin-bottom:14px;">5問すべてに正解すると第2ステージへ進めます。</p>
-        ${questionsHtml}
-        <div class="row">
-          <button class="primary" onclick="checkStage1()">回答を送信する</button>
-          ${state.stage1Done ? `<button class="secondary" onclick="goStage(2)">第2ステージへ進む →</button>` : ""}
-        </div>
-        ${state.stage1Msg ? `<div class="msg ${state.stage1Done ? "ok" : "err"}">${state.stage1Msg}</div>` : ""}
-      `;
-    }
-
-    function selectAnswer(qIdx, cIdx) {
-      state.answers[qIdx] = cIdx;
-      saveState();
-      render();
-    }
-
-    function checkStage1() {
-      const unanswered = STAGE1_QUIZ.some((_, idx) => state.answers[idx] === undefined);
-      if (unanswered) {
-        state.stage1Msg = "未回答の問題があります。5問すべて選んでください。";
-        saveState();
-        render();
-        return;
-      }
-      const correctCount = STAGE1_QUIZ.reduce((acc, item, idx) => acc + (state.answers[idx] === item.answer ? 1 : 0), 0);
-      if (correctCount === STAGE1_QUIZ.length) {
-        state.stage1Done = true;
-        state.stage1Msg = `全問正解（${correctCount}/5）！第2ステージが解放されました。`;
-        state.stage = 2;
-      } else {
-        state.stage1Msg = `正解数は ${correctCount}/5 です。見直して再挑戦しよう！`;
-      }
-      saveState();
-      render();
-    }
-
-    function renderStage2() {
-      const spotsHtml = STAGE2_SPOTS.map(spot => {
-        const st = state.spots[spot.id];
-        return `
-          <div class="spot-card">
-            <div style="display:flex;justify-content:space-between;align-items:center;">
-              <strong>${spot.name}</strong>
-              <span class="badge" style="margin:0;">${spot.clueNo}</span>
-            </div>
-            <p class="sub" style="margin:8px 0;">${spot.mission}</p>
-            <div class="row">
-              <input type="text" id="kw-${spot.id}" placeholder="キーワードを入力" />
-              <button class="primary" onclick="checkSpotKeyword('${spot.id}')">確認</button>
-            </div>
-            ${st.msg ? `<div class="msg ${st.unlocked ? "ok" : "err"}">${st.msg}</div>` : ""}
-            ${st.unlocked && !st.approved ? `
-              <div class="row">
-                <button class="secondary" onclick="openModModal('${spot.id}')">司会者承認を受ける</button>
-              </div>
-            ` : ""}
-            ${st.approved ? `
-              <div class="clue-box">
-                <div class="clue-label">${spot.name} — ${spot.clueNo}</div>
-                <div class="clue-greek">${spot.greek}</div>
-              </div>
-            ` : ""}
-          </div>
-        `;
-      }).join("");
-
-      const allApproved = STAGE2_SPOTS.every(s => state.spots[s.id].approved);
-      return `
-        <div class="badge">STAGE 2</div>
-        <h2 style="margin:0 0 6px;">場所別チャレンジ</h2>
-        <p class="sub" style="margin-bottom:14px;">キーワードを入力し、司会者の承認で手がかり①〜③を解放しよう。</p>
-        <div class="spot-grid">${spotsHtml}</div>
-        <div class="row" style="margin-top:16px;">
-          <button class="primary" onclick="goStage(3)" ${allApproved ? "" : "disabled style='opacity:0.5;'"}>第3ステージへ進む →</button>
-        </div>
-      `;
-    }
-
-    function checkSpotKeyword(spotId) {
-      const spot = STAGE2_SPOTS.find(s => s.id === spotId);
-      const input = document.getElementById(`kw-${spotId}`);
-      const val = (input ? input.value : "").trim();
-      if (val === spot.keyword) {
-        state.spots[spotId].unlocked = true;
-        state.spots[spotId].msg = "キーワード一致！司会者承認ボタンを押してください。";
-      } else {
-        state.spots[spotId].msg = "キーワードが一致しません。場所のヒントを再確認してください。";
-      }
-      saveState();
-      render();
-    }
-
-    function openModModal(spotId) {
-      const spot = STAGE2_SPOTS.find(s => s.id === spotId);
-      pendingSpotId = spotId;
-      document.getElementById("modDesc").textContent = `${spot.name}（${spot.clueNo}）のミッション達成を司会者が確認しましたか？`;
-      document.getElementById("modModal").classList.add("open");
-    }
-
-    function closeModModal() {
-      pendingSpotId = null;
-      document.getElementById("modModal").classList.remove("open");
-    }
-
-    function confirmModApproval() {
-      if (!pendingSpotId) return;
-      state.spots[pendingSpotId].approved = true;
-      state.spots[pendingSpotId].msg = "承認完了！手がかりが解放されました。";
-      saveState();
-      closeModModal();
-      render();
-    }
-
-    function renderStage3() {
-      return `
-        <div class="badge">STAGE 3</div>
-        <h2 style="margin:0 0 6px;">フォトミッション：来年の抱負</h2>
-        <p class="sub">チームで「来年の抱負」がわかる写真を撮ろう。詰まったら司会者の元へ行ってヒントを受け取ってください。</p>
-        <div class="row" style="margin-top:14px;">
-          <button class="primary" onclick="completeStage3()">撮影完了（次へ）</button>
-          <button class="secondary" onclick="showStage3Hint()">手がかりを受け取る</button>
-        </div>
-        ${state.stage3Msg ? `<div class="msg ${state.stage3Done ? "ok" : "warn"}">${state.stage3Msg}</div>` : ""}
-      `;
-    }
-
-    function showStage3Hint() {
-      state.stage3Msg = "ヒント：司会者から受け取った合言葉カードを確認し、第4ステージで入力しよう。";
-      saveState();
-      render();
-    }
-
-    function completeStage3() {
-      state.stage3Done = true;
-      state.stage3Msg = "第3ステージ完了！第4ステージへ進みます。";
-      state.stage = 4;
-      saveState();
-      render();
-    }
-
-    function renderStage4() {
-      return `
-        <div class="badge">STAGE 4</div>
-        <h2 style="margin:0 0 6px;">最終認証</h2>
-        <p class="sub">集めた手がかりから導かれる最終キーワードを入力してください。</p>
-        <div class="row">
-          <input type="text" id="finalInput" placeholder="最終キーワードを入力" />
-          <button class="primary" onclick="checkFinal()">認証する</button>
-        </div>
-        ${state.finalMsg ? `<div class="msg ${state.cleared ? "ok" : "err"}">${state.finalMsg}</div>` : ""}
-        ${state.cleared ? `
-          <div class="clue-box" style="margin-top:16px;">
-            <div class="clue-label">CLEAR!</div>
-            <div style="margin-top:6px;">おめでとうございます！消えた単位を取り戻しました。司会者に画面を見せてください。</div>
-          </div>
-        ` : ""}
-      `;
-    }
-
-    function checkFinal() {
-      const input = document.getElementById("finalInput");
-      const val = (input ? input.value : "").trim().toLowerCase();
-      if (val === "fukuin") {
-        state.cleared = true;
-        state.finalMsg = "認証成功！クリアです。";
-      } else {
-        state.cleared = false;
-        state.finalMsg = "キーワードが異なります。もう一度確認してください。";
-      }
-      saveState();
-      render();
-    }
-
-    render();
-  </script>
-</body>
-</html>
+        const raw = localStorage.getItem(
