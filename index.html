@@ -1,920 +1,540 @@
 <!DOCTYPE html>
 <html lang="ja">
 <head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>消えた単位を取り戻せ！ | 4段階謎解き脱出Webアプリ</title>
-  <!-- Tailwind CSS -->
-  <script src="https://cdn.tailwindcss.com"></script>
-  <!-- Google Fonts: 明朝体 (Shippori Mincho / Noto Serif JP) -->
-  <link rel="preconnect" href="https://fonts.googleapis.com">
-  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Noto+Serif+JP:wght@400;600;700&family=Shippori+Mincho:wght@400;600;700;800&display=swap" rel="stylesheet">
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>消えた単位を取り戻せ！</title>
   <style>
     :root {
-      --bg-deep: #050a14;
-      --bg-panel: rgba(10, 19, 38, 0.82);
-      --cyan-accent: #00f0ff;
-      --blue-accent: #3b82f6;
+      --bg: #070d16;
+      --panel: #0f1b2d;
+      --panel-2: #15253d;
+      --cyan: #22d3ee;
+      --cyan-soft: rgba(34, 211, 238, 0.16);
+      --text: #e6f4ff;
+      --muted: #8fb3cc;
+      --ok: #34d399;
+      --warn: #fbbf24;
+      --err: #fb7185;
+      --border: rgba(34, 211, 238, 0.25);
     }
-
+    * { box-sizing: border-box; }
     body {
-      font-family: 'Shippori Mincho', 'Noto Serif JP', serif;
-      background-color: var(--bg-deep);
-      background-image:
-        radial-gradient(circle at 12% 15%, rgba(0, 240, 255, 0.14) 0%, transparent 45%),
-        radial-gradient(circle at 88% 82%, rgba(59, 130, 246, 0.2) 0%, transparent 48%),
-        linear-gradient(rgba(0, 240, 255, 0.03) 1px, transparent 1px),
-        linear-gradient(90deg, rgba(0, 240, 255, 0.03) 1px, transparent 1px);
-      background-size: 100% 100%, 100% 100%, 36px 36px, 36px 36px;
-      color: #e2e8f0;
+      margin: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      background: radial-gradient(circle at top, #12263f 0%, var(--bg) 60%);
+      color: var(--text);
       min-height: 100vh;
-      overflow-x: hidden;
+      padding: 16px;
     }
-
-    .glass-panel {
-      background: var(--bg-panel);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border: 1px solid rgba(0, 240, 255, 0.22);
-      box-shadow: 0 0 28px rgba(0, 240, 255, 0.08), inset 0 1px 0 rgba(255, 255, 255, 0.05);
+    .app {
+      max-width: 720px;
+      margin: 0 auto;
     }
-
-    .cyber-input {
-      background: rgba(3, 7, 18, 0.85);
-      border: 1px solid rgba(59, 130, 246, 0.45);
-      color: #f8fafc;
-      transition: all 0.2s ease;
+    .header {
+      border: 1px solid var(--border);
+      background: rgba(15, 27, 45, 0.9);
+      border-radius: 16px;
+      padding: 18px 20px;
+      margin-bottom: 16px;
+      box-shadow: 0 0 30px rgba(34, 211, 238, 0.08);
     }
-
-    .cyber-input:focus {
-      outline: none;
-      border-color: var(--cyan-accent);
-      box-shadow: 0 0 0 3px rgba(0, 240, 255, 0.16), 0 0 18px rgba(0, 240, 255, 0.28);
+    .badge {
+      display: inline-block;
+      font-size: 12px;
+      color: var(--cyan);
+      background: var(--cyan-soft);
+      border: 1px solid var(--border);
+      padding: 3px 10px;
+      border-radius: 999px;
+      margin-bottom: 8px;
     }
-
-    .cyber-btn {
-      background: linear-gradient(135deg, #0284c7 0%, #3b82f6 55%, #00b8d4 100%);
-      border: 1px solid rgba(0, 240, 255, 0.65);
-      box-shadow: 0 4px 18px rgba(0, 240, 255, 0.24);
-      transition: all 0.2s ease;
+    h1 { margin: 0 0 6px; font-size: 22px; }
+    .sub { margin: 0; color: var(--muted); font-size: 14px; }
+    .stepper {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 8px;
+      margin-top: 14px;
     }
-
-    .cyber-btn:hover:not(:disabled) {
-      filter: brightness(1.12);
-      box-shadow: 0 6px 26px rgba(0, 240, 255, 0.45);
-      transform: translateY(-1px);
+    .step-pill {
+      text-align: center;
+      padding: 8px 6px;
+      border-radius: 10px;
+      font-size: 12px;
+      background: var(--panel-2);
+      border: 1px solid transparent;
+      color: var(--muted);
+      cursor: pointer;
     }
-
-    .cyber-btn:active:not(:disabled) {
-      transform: translateY(0);
+    .step-pill.active {
+      color: var(--bg);
+      background: var(--cyan);
+      font-weight: 700;
     }
-
-    .cyber-btn:disabled {
-      opacity: 0.4;
-      cursor: not-allowed;
-      box-shadow: none;
+    .step-pill.done {
+      border-color: var(--ok);
+      color: var(--ok);
     }
-
-    .greek-glow {
-      border: 1px solid rgba(0, 240, 255, 0.8);
-      background: linear-gradient(135deg, rgba(6, 36, 54, 0.9) 0%, rgba(15, 42, 82, 0.82) 100%);
-      box-shadow: 0 0 24px rgba(0, 240, 255, 0.28), inset 0 0 14px rgba(0, 240, 255, 0.16);
-      text-shadow: 0 0 14px rgba(0, 240, 255, 0.8);
+    .card {
+      background: rgba(15, 27, 45, 0.92);
+      border: 1px solid var(--border);
+      border-radius: 16px;
+      padding: 20px;
+      margin-bottom: 16px;
     }
-
-    .fade-in {
-      animation: fadeIn 0.45s ease-out forwards;
+    .q-box {
+      background: var(--panel-2);
+      border: 1px solid rgba(255,255,255,0.08);
+      border-radius: 12px;
+      padding: 14px;
+      margin-bottom: 12px;
     }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(10px); }
-      to { opacity: 1; transform: translateY(0); }
+    .q-title { font-weight: 700; margin-bottom: 8px; font-size: 15px; }
+    .choices { display: grid; gap: 8px; }
+    .choice-btn {
+      text-align: left;
+      padding: 10px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel);
+      color: var(--text);
+      font-size: 14px;
+      cursor: pointer;
     }
-
-    @keyframes pulseGlow {
-      0%, 100% { box-shadow: 0 0 20px rgba(0, 240, 255, 0.3); }
-      50% { box-shadow: 0 0 40px rgba(0, 240, 255, 0.7); }
+    .choice-btn.selected {
+      background: var(--cyan-soft);
+      border-color: var(--cyan);
+      box-shadow: 0 0 0 1px var(--cyan);
     }
-
-    .clear-badge {
-      animation: pulseGlow 2.4s infinite ease-in-out;
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    input[type="text"] {
+      flex: 1;
+      min-width: 180px;
+      padding: 11px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--bg);
+      color: var(--text);
+      font-size: 15px;
     }
-
-    .confetti {
+    button.primary {
+      padding: 11px 16px;
+      border-radius: 10px;
+      border: none;
+      background: var(--cyan);
+      color: var(--bg);
+      font-weight: 700;
+      cursor: pointer;
+    }
+    button.secondary {
+      padding: 10px 14px;
+      border-radius: 10px;
+      border: 1px solid var(--border);
+      background: var(--panel-2);
+      color: var(--text);
+      cursor: pointer;
+    }
+    .spot-grid { display: grid; gap: 12px; }
+    .spot-card {
+      background: var(--panel-2);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+    }
+    .clue-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(52, 211, 153, 0.12);
+      border: 1px solid rgba(52, 211, 153, 0.45);
+    }
+    .clue-label { font-size: 12px; color: var(--ok); font-weight: 700; }
+    .clue-greek { font-size: 20px; letter-spacing: 0.08em; margin-top: 4px; }
+    .msg { margin-top: 10px; font-size: 14px; }
+    .ok { color: var(--ok); }
+    .err { color: var(--err); }
+    .warn { color: var(--warn); }
+    .footer-tools {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      flex-wrap: wrap;
+      font-size: 12px;
+      color: var(--muted);
+    }
+    .modal-backdrop {
       position: fixed;
-      top: -12px;
-      width: 8px;
-      height: 14px;
-      opacity: 0.9;
-      pointer-events: none;
-      z-index: 40;
-      animation: fall linear forwards;
+      inset: 0;
+      background: rgba(0, 0, 0, 0.72);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 16px;
+      z-index: 50;
     }
-
-    @keyframes fall {
-      to {
-        transform: translateY(105vh) rotate(720deg);
-        opacity: 0;
-      }
+    .modal-backdrop.open { display: flex; }
+    .modal {
+      width: 100%;
+      max-width: 420px;
+      background: var(--panel);
+      border: 1px solid var(--cyan);
+      border-radius: 16px;
+      padding: 20px;
     }
   </style>
 </head>
-<body class="antialiased selection:bg-cyan-500/40 selection:text-cyan-100">
-
-  <!-- ヘッダー -->
-  <header class="w-full max-w-3xl mx-auto px-4 pt-6 pb-4">
-    <div class="flex items-center justify-between gap-3 border-b border-cyan-400/25 pb-4">
-      <div>
-        <p class="text-[11px] sm:text-xs tracking-[0.26em] text-[#00f0ff] uppercase font-sans">
-          MYSTERY ESCAPE PROTOCOL
-        </p>
-        <h1 class="text-xl sm:text-2xl md:text-3xl font-bold text-slate-50 tracking-wider mt-0.5">
-          消えた単位を取り戻せ！
-        </h1>
-      </div>
-      <div class="text-right shrink-0">
-        <span id="stageBadge" class="inline-block px-3 py-1 rounded-full text-xs font-sans font-semibold bg-cyan-950/90 text-[#00f0ff] border border-[#00f0ff]/45">
-          STAGE 1 / 4
-        </span>
-        <p id="timerDisplay" class="text-xs font-mono text-slate-400 mt-1">00:00</p>
-      </div>
+<body>
+  <div class="app">
+    <div class="header">
+      <div class="badge">CAMPUS ESCAPE / MYSTERY</div>
+      <h1>消えた単位を取り戻せ！</h1>
+      <p class="sub">4つのステージを突破して、最終認証キーワードにたどり着こう。</p>
+      <div class="stepper" id="stepper"></div>
     </div>
 
-    <!-- プログレスバー -->
-    <div class="grid grid-cols-4 gap-2 mt-4">
-      <div id="prog1" class="h-1.5 rounded-full bg-[#00f0ff] transition-all duration-300"></div>
-      <div id="prog2" class="h-1.5 rounded-full bg-slate-800 transition-all duration-300"></div>
-      <div id="prog3" class="h-1.5 rounded-full bg-slate-800 transition-all duration-300"></div>
-      <div id="prog4" class="h-1.5 rounded-full bg-slate-800 transition-all duration-300"></div>
-    </div>
-  </header>
+    <div class="card" id="stageContainer"></div>
 
-  <!-- メインコンテンツ -->
-  <main class="w-full max-w-3xl mx-auto px-4 pb-24">
-
-    <!-- ========================================== -->
-    <!-- STAGE 1: Webクイズ5問 ＋ キーワード確定    -->
-    <!-- ========================================== -->
-    <section id="stage1" class="fade-in space-y-5">
-      <div class="glass-panel rounded-2xl p-5 sm:p-6">
-        <div class="flex flex-wrap items-center justify-between gap-2 mb-3">
-          <h2 class="text-lg sm:text-xl font-bold text-[#00f0ff]">
-            第1段階：消えた単位の記録を調査せよ
-          </h2>
-          <span id="s1ProgressText" class="text-xs font-sans px-2.5 py-1 rounded-full bg-slate-900/90 text-cyan-200 border border-cyan-400/30">
-            0 / 5 問正解
-          </span>
-        </div>
-        <p class="text-sm text-slate-300 leading-relaxed">
-          5つの謎にすべて正解すると12文字のキーワードが解放され、次に探索すべき「3つの場所」が浮かび上がります。
-        </p>
-
-        <!-- 12文字スロット -->
-        <div class="mt-4 p-3.5 rounded-xl bg-slate-950/85 border border-cyan-400/20">
-          <p class="text-[11px] font-sans text-cyan-300/90 mb-2 tracking-wider">解放された探索キーワード（全12文字）</p>
-          <div id="s1KeywordSlots" class="flex flex-wrap gap-1.5 sm:gap-2"></div>
-          <div id="s1KeywordsRevealed" class="hidden mt-3 pt-3 border-t border-cyan-400/25 text-sm text-[#00f0ff] font-bold flex flex-wrap gap-x-5 gap-y-1">
-            <span>① だいどころ</span>
-            <span>② つくえ</span>
-            <span>③ くつばこ</span>
-          </div>
-        </div>
-      </div>
-
-      <!-- 5問リスト -->
-      <div id="s1QuestionsContainer" class="space-y-4"></div>
-
-      <!-- 第2ステージへ進むボタン -->
-      <div class="glass-panel rounded-2xl p-5 text-center space-y-3">
-        <p id="s1NextHint" class="text-sm text-slate-400">
-          5問すべてに正解すると、第2ステージへのゲートが開きます。
-        </p>
-        <button id="toStage2Btn" disabled class="cyber-btn w-full sm:w-auto px-8 py-3.5 rounded-xl text-white font-bold tracking-wider text-base">
-          第2ステージへ進む →
-        </button>
-        <div class="pt-1">
-          <button id="adminSkipS1Btn" type="button" class="text-[11px] font-sans text-slate-500 hover:text-[#00f0ff] underline underline-offset-4 transition">
-            第1段階スキップ（確認用）
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- STAGE 2: キーワード入力 → ミッション → 承認 -->
-    <!-- ========================================== -->
-    <section id="stage2" class="hidden fade-in space-y-5">
-      <div class="glass-panel rounded-2xl p-5 sm:p-6">
-        <h2 class="text-lg sm:text-xl font-bold text-[#00f0ff] mb-2">
-          第2段階：探索ミッション＆ギリシア文字解放
-        </h2>
-        <p class="text-sm text-slate-300 leading-relaxed">
-          3つの場所（<strong class="text-cyan-200">台所・机・靴箱</strong>）で見つけた現地キーワードを入力すると、チャレンジミッションが開示されます。達成したら<strong class="text-cyan-200">司会者に確認してもらい「ミッション成功」ボタン</strong>を押してください。
-        </p>
-      </div>
-
-      <!-- 3か所の探索カード -->
-      <div id="s2SpotsContainer" class="space-y-4"></div>
-
-      <!-- 3つすべて解放された時のまとめ表示 -->
-      <div id="s2SummaryBox" class="hidden glass-panel rounded-2xl p-5 sm:p-6 text-center space-y-4 greek-glow fade-in">
-        <p class="text-xs font-sans tracking-[0.25em] text-cyan-200 uppercase">ALL FRAGMENTS UNLOCKED</p>
-        <div class="space-y-1.5">
-          <p class="text-xs text-cyan-100/90">集まった文字</p>
-          <p class="text-xl sm:text-2xl font-bold text-white tracking-[0.2em] leading-relaxed">
-            ε ὐ α γ　γ έ　λ ι ο ν
-          </p>
-        </div>
-        <button id="toStage3Btn" class="cyber-btn w-full sm:w-auto px-8 py-3.5 rounded-xl text-white font-bold tracking-wider text-base">
-          第3段階へ進む →
-        </button>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- STAGE 3: 写真ミッション＆司会者チェック     -->
-    <!-- ========================================== -->
-    <section id="stage3" class="hidden fade-in space-y-5">
-      <div class="glass-panel rounded-2xl p-5 sm:p-6 space-y-5">
-        <div>
-          <p class="text-xs font-sans tracking-[0.22em] text-[#00f0ff] mb-1">STAGE 3 : PHOTO MISSION</p>
-          <h2 class="text-lg sm:text-2xl font-bold text-slate-50">
-            第3段階：写真ミッション＆司会者チェック
-          </h2>
-        </div>
-
-        <!-- 集まったギリシア文字を常時表示 -->
-        <div class="p-4 sm:p-5 rounded-xl greek-glow text-center space-y-2">
-          <p class="text-[11px] font-sans text-cyan-200 tracking-widest">集まったギリシア文字</p>
-          <p class="text-xl sm:text-2xl font-bold text-white tracking-[0.2em] leading-relaxed">
-            ε ὐ α γ　γ έ　λ ι ο ν
-          </p>
-        </div>
-
-        <!-- 撮影ミッション案内 -->
-        <div class="p-4 sm:p-5 rounded-xl bg-slate-950/80 border border-cyan-400/35 space-y-2.5">
-          <h3 class="text-base font-bold text-[#00f0ff] flex items-center gap-2">
-            <span>📸</span> 撮影ミッション
-          </h3>
-          <p class="text-sm sm:text-base text-slate-100 leading-relaxed">
-            お題<strong>「来年の抱負」</strong>をテーマにした写真を撮影して司会者に確認してもらい、手がかりを受け取ろう！
-          </p>
-        </div>
-
-        <!-- 救済案内 -->
-        <div class="p-4 sm:p-5 rounded-xl bg-amber-950/25 border border-amber-400/40 space-y-2">
-          <h3 class="text-sm sm:text-base font-bold text-amber-300 flex items-center gap-2">
-            <span>🆘</span> 救済ミッション
-          </h3>
-          <p class="text-xs sm:text-sm text-amber-100/95 leading-relaxed">
-            詰まったら司会者の元へ
-          </p>
-        </div>
-
-        <div class="pt-2 text-center">
-          <button id="toStage4Btn" class="cyber-btn w-full sm:w-auto px-8 py-3.5 rounded-xl text-white font-bold tracking-wider text-base">
-            最終認証へ進む →
-          </button>
-        </div>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- STAGE 4: 最終認証（fukuin）                -->
-    <!-- ========================================== -->
-    <section id="stage4" class="hidden fade-in space-y-5">
-      <div class="glass-panel rounded-2xl p-5 sm:p-7 space-y-6">
-        <div class="text-center space-y-2">
-          <p class="text-xs font-sans tracking-[0.25em] text-[#00f0ff]">FINAL AUTHENTICATION</p>
-          <h2 class="text-xl sm:text-2xl font-bold text-slate-50">
-            第4段階：最終認証ゲート
-          </h2>
-          <p class="text-sm text-slate-300 leading-relaxed">
-            集めたギリシア語を解読し、最終パスワード（アルファベット6文字）を入力せよ
-          </p>
-        </div>
-
-        <div class="p-4 rounded-xl greek-glow text-center">
-          <p class="text-2xl sm:text-3xl font-bold tracking-[0.2em] text-white">
-            ε ὐ α γ γ έ λ ι ο ν
-          </p>
-        </div>
-
-        <form id="finalAuthForm" class="space-y-4 max-w-md mx-auto">
-          <div>
-            <label for="finalPasswordInput" class="block text-xs font-sans text-cyan-200 mb-1.5 tracking-wider">
-              最終パスワード（アルファベット6文字）
-            </label>
-            <input
-              id="finalPasswordInput"
-              type="text"
-              autocomplete="off"
-              autocapitalize="none"
-              spellcheck="false"
-              placeholder="xxxxxx"
-              class="cyber-input w-full px-4 py-3.5 rounded-xl text-center text-lg sm:text-xl font-mono tracking-[0.28em]"
-            >
-          </div>
-          <p id="finalAuthMsg" class="text-center text-sm min-h-[1.25rem]"></p>
-          <button type="submit" class="cyber-btn w-full py-3.5 rounded-xl text-white font-bold tracking-widest text-base">
-            認証する
-          </button>
-        </form>
-      </div>
-    </section>
-
-    <!-- ========================================== -->
-    <!-- CLEAR: クリア画面                          -->
-    <!-- ========================================== -->
-    <section id="stageClear" class="hidden fade-in space-y-6">
-      <div class="glass-panel rounded-2xl p-6 sm:p-10 text-center space-y-5 clear-badge border-[#00f0ff]/70">
-        <div class="inline-flex items-center justify-center w-20 h-20 rounded-full bg-cyan-500/20 border-2 border-[#00f0ff] text-4xl">
-          🎓
-        </div>
-        <div class="space-y-2">
-          <p class="text-xs font-sans tracking-[0.3em] text-[#00f0ff] uppercase">AUTHENTICATION SUCCESS</p>
-          <h2 class="text-2xl sm:text-3xl font-bold text-white leading-snug">
-            認証成功 —<br>消えた単位を奪還した！
-          </h2>
-        </div>
-
-        <div class="p-4 sm:p-5 rounded-xl greek-glow max-w-sm mx-auto space-y-2">
-          <p class="text-lg sm:text-xl font-bold text-white tracking-wider">
-            福音（εὐαγγέλιον）＝ fukuin
-          </p>
-          <div class="border-t border-cyan-300/30 pt-2 flex justify-between text-sm text-cyan-100">
-            <span>クリアタイム</span>
-            <span id="clearTimeText" class="font-mono font-bold">--:--</span>
-          </div>
-        </div>
-
-        <p class="text-sm text-slate-300 leading-relaxed max-w-md mx-auto">
-          この画面を司会者に見せてください。<br>
-          見事な推理とチームワークでした！
-        </p>
-      </div>
-    </section>
-
-  </main>
-
-  <!-- 右下：目立たない運営リセットボタン -->
-  <button
-    id="resetBtn"
-    type="button"
-    class="fixed bottom-4 right-4 z-50 px-3 py-1.5 rounded-lg text-[11px] font-sans bg-slate-950/85 text-slate-500 border border-slate-800 hover:text-rose-300 hover:border-rose-500/50 transition"
-  >
-    運営リセット
-  </button>
-
-  <!-- リセット確認モーダル（alert/confirm不使用） -->
-  <div id="resetModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm px-4">
-    <div class="glass-panel rounded-2xl p-6 max-w-sm w-full space-y-4 text-center">
-      <h3 class="text-lg font-bold text-slate-100">進行状況をリセットしますか？</h3>
-      <p class="text-xs text-slate-400 leading-relaxed">
-        保存されている解答・ミッション承認状況・タイマーをすべて消去し、最初からやり直します。
-      </p>
-      <div class="flex gap-3 justify-center pt-1">
-        <button id="cancelResetBtn" type="button" class="px-4 py-2 rounded-lg text-sm bg-slate-800 text-slate-200 border border-slate-600 hover:bg-slate-700 transition">
-          いいえ
-        </button>
-        <button id="confirmResetBtn" type="button" class="px-4 py-2 rounded-lg text-sm bg-rose-600 text-white font-semibold hover:bg-rose-500 transition">
-          はい（リセット）
-        </button>
-      </div>
+    <div class="card footer-tools">
+      <span>詰まったら司会者（運営）に声をかけてください。</span>
+      <button class="secondary" onclick="resetProgress()">運営リセット</button>
     </div>
   </div>
 
-  <!-- 司会者承認確認モーダル（alert/confirm不使用） -->
-  <div id="approveModal" class="hidden fixed inset-0 z-50 flex items-center justify-center bg-slate-950/80 backdrop-blur-sm px-4">
-    <div class="glass-panel rounded-2xl p-6 max-w-sm w-full space-y-4 text-center border-[#00f0ff]/50">
-      <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-cyan-500/20 border border-[#00f0ff]/60 text-2xl mx-auto">
-        ✅
-      </div>
-      <h3 class="text-lg font-bold text-[#00f0ff]">司会者確認</h3>
-      <p class="text-sm text-slate-200 leading-relaxed">
-        司会者確認：ミッション成功としてギリシア文字を解放しますか？
-      </p>
-      <div class="flex gap-3 justify-center pt-1">
-        <button id="cancelApproveBtn" type="button" class="px-5 py-2 rounded-lg text-sm bg-slate-800 text-slate-200 border border-slate-600 hover:bg-slate-700 transition">
-          いいえ
-        </button>
-        <button id="confirmApproveBtn" type="button" class="cyber-btn px-6 py-2 rounded-lg text-sm text-white font-bold">
-          はい
-        </button>
+  <div class="modal-backdrop" id="modModal">
+    <div class="modal">
+      <h3 style="margin:0 0 8px;">司会者承認</h3>
+      <p class="sub" id="modDesc"></p>
+      <div class="row">
+        <button class="primary" onclick="confirmModApproval()">承認して手がかりを表示</button>
+        <button class="secondary" onclick="closeModModal()">キャンセル</button>
       </div>
     </div>
   </div>
 
   <script>
-    // =========================================================================
-    // 確定データ定義（STAGE1 / STAGE2 / FINAL）
-    // =========================================================================
-    const STAGE1_QUESTIONS = [
+    const STORAGE_KEY = "credits_escape_state_v1";
+
+    // 第1ステージ：5問クイズ（必要に応じて問題文・選択肢・正解indexを書き換えてください）
+    const STAGE1_QUIZ = [
       {
-        id: "q1",
-        title: "Q1. シラバス間違い探し",
-        prompt: "『動態社会学』と『英米文学演習』のシラバスを比較し、成績評価の合計が100%を超えている科目はどちら？（漢字6文字）",
-        answers: ["英米文学演習", "えいべいぶんがくえんしゅう"],
-        chars: ["だ", "い"],
-        explanation: "『英米文学演習』は「授業参加度 40% / 小レポート 35% / 期末試験 35% ＝ 合計110%」となっており矛盾しています。"
+        q: "Q1. 最初の探索ポイントはどこ？シラバス比較シートのヒントを頼りに選ぼう。",
+        choices: ["台所", "屋上", "駐輪場", "購買"],
+        answer: 0
       },
       {
-        id: "q2",
-        title: "Q2. 大学基礎知識",
-        prompt: "1年間に履修登録できる単位の上限を決める制度のことを何というか？（例：キャップ／キャップ制）",
-        answers: ["キャップ", "キャップ制", "履修登録上限", "きゃっぷ"],
-        chars: ["ど", "こ", "ろ"],
-        explanation: "単位数の上限設定は「キャップ制」と呼ばれます。"
+        q: "Q2. 次の手がかりが隠されている可能性が高い場所は？",
+        choices: ["自販機裏", "机", "体育館", "食堂"],
+        answer: 1
       },
       {
-        id: "q3",
-        title: "Q3. 古典の謎",
-        prompt: "「学びて時に之を習ふ」で始まる古典の名著は？（漢字2文字）",
-        answers: ["論語", "ろんご"],
-        chars: ["つ", "く"],
-        explanation: "『論語』の冒頭の一節です。"
+        q: "Q3. 帰り際に確認すべき場所として当てはまるのは？",
+        choices: ["靴箱", "部室", "保健室", "図書館"],
+        answer: 0
       },
       {
-        id: "q4",
-        title: "Q4. 計算と論理",
-        prompt: "90分授業を15回受けると、合計は何時間？（半角数字：例 22.5）",
-        answers: ["22.5", "22.5時間", "２２．５"],
-        chars: ["え", "く"],
-        explanation: "90分 × 15回 ＝ 1,350分 ＝ 22.5時間です。"
+        q: "Q4. 調査で行き詰まったときの正しい行動は？",
+        choices: ["ログアウトする", "司会者にヘルプを求める", "ページを閉じる", "別チームに聞く"],
+        answer: 1
       },
       {
-        id: "q5",
-        title: "Q5. 核心のキーワード",
-        prompt: "良い知らせ（グッドニュース）を意味する、今回の企画の核心となる言葉は？（漢字2文字／ひらがな4文字）",
-        answers: ["福音", "ふくいん", "福音主義"],
-        chars: ["つ", "ば", "こ"],
-        explanation: "「福音（ふくいん）」は、後のステージでも重要な鍵になります。"
+        q: "Q5. 第2ステージで入力する「合言葉・キーワード」は何を集めるため？",
+        choices: ["ミッション表示と手がかり解放", "得点ランキング登録", "退室手続き", "アンケート送信"],
+        answer: 0
       }
     ];
 
-    const STAGE2_DATA = [
+    // 第2ステージ：場所ごとのキーワードと手がかり番号（台所→①、机→②、靴箱→③）
+    const STAGE2_SPOTS = [
       {
         id: "kitchen",
-        label: "[1/3]",
         name: "台所",
-        clueLabel: "手がかり①",
-        icon: "🍳",
+        clueNo: "手がかり①",
         keyword: "この福音をともに",
-        mission: "だしかよんちゃんとあっちむいてほいをして3回先に勝ったら成功！",
-        greek: "ε ὐ α γ"
+        mission: "台所にあるメモを確認し、キーワードを入力したら司会者の承認を受けよう。",
+        greek: "Α · ΕΥΑΓΓΕΛΙΟΝ"
       },
       {
         id: "desk",
-        label: "[2/3]",
         name: "机",
-        clueLabel: "手がかり②",
-        icon: "🪑",
+        clueNo: "手がかり②",
         keyword: "chu4",
-        mission: "以心伝心せよ！お題の答えをグループ全員で一致させられたら成功！（3回目以降のチャレンジは5/7人揃ってたら成功）",
-        greek: "γ έ"
+        mission: "机の周辺を調べて合言葉を特定し、司会者承認で手がかりを解放しよう。",
+        greek: "Β · ΛΟΓΟΣ"
       },
       {
         id: "shoes",
-        label: "[3/3]",
         name: "靴箱",
-        clueLabel: "手がかり③",
-        icon: "👟",
+        clueNo: "手がかり③",
         keyword: "0748164",
-        mission: "4文字の言葉を完成させろ！！グループメンバー全員が制限時間内に完成させられたら成功！",
-        greek: "λ ι ο ν"
+        mission: "靴箱の数字コードを入力し、司会者承認で最後の手がかりを受け取ろう。",
+        greek: "Γ · ΠΙΣΤΙΣ"
       }
     ];
 
-    const FINAL_PASSWORD = "fukuin";
-    const STORAGE_KEY = "lost_credits_escape_final_v1";
-
-    // =========================================================================
-    // 状態管理（localStorage）
-    // =========================================================================
-    function createInitialState() {
-      return {
-        currentStage: 1,
-        startTime: Date.now(),
-        clearTimeMs: null,
-        s1Solved: {},
-        s2Unlocked: { kitchen: false, desk: false, shoes: false },
-        s2Solved: { kitchen: false, desk: false, shoes: false }
-      };
-    }
+    const defaultState = () => ({
+      stage: 1,
+      stage1Done: false,
+      answers: {},
+      stage1Msg: "",
+      spots: {
+        kitchen: { unlocked: false, approved: false, msg: "" },
+        desk: { unlocked: false, approved: false, msg: "" },
+        shoes: { unlocked: false, approved: false, msg: "" }
+      },
+      stage3Done: false,
+      stage3Msg: "",
+      finalMsg: "",
+      cleared: false
+    });
 
     let state = loadState();
-    let pendingApproveSpotId = null;
+    let pendingSpotId = null;
 
     function loadState() {
       try {
         const raw = localStorage.getItem(STORAGE_KEY);
-        if (!raw) return createInitialState();
-        const parsed = JSON.parse(raw);
-        return {
-          ...createInitialState(),
-          ...parsed,
-          s1Solved: parsed.s1Solved || {},
-          s2Unlocked: { ...createInitialState().s2Unlocked, ...(parsed.s2Unlocked || {}) },
-          s2Solved: { ...createInitialState().s2Solved, ...(parsed.s2Solved || {}) }
-        };
-      } catch (e) {
-        return createInitialState();
+        return raw ? { ...defaultState(), ...JSON.parse(raw) } : defaultState();
+      } catch {
+        return defaultState();
       }
     }
 
     function saveState() {
-      try {
-        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
-      } catch (e) {}
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
     }
 
-    function normalizeInput(value) {
-      return (value || "").trim().toLowerCase();
+    function resetProgress() {
+      if (!confirm("進行状況をリセットしますか？")) return;
+      state = defaultState();
+      saveState();
+      render();
     }
 
-    // 前後および全角・半角スペースをすべて除去＋小文字化
-    function normalizeKeyword(value) {
-      return (value || "").replace(/[\s\u3000]+/g, "").toLowerCase();
+    function renderStepper() {
+      const labels = ["第1段階: クイズ", "第2段階: 探索", "第3段階: 抱負", "第4段階: 認証"];
+      const el = document.getElementById("stepper");
+      el.innerHTML = labels.map((label, idx) => {
+        const num = idx + 1;
+        const isActive = state.stage === num;
+        const isDone =
+          (num === 1 && state.stage1Done) ||
+          (num === 2 && STAGE2_SPOTS.every(s => state.spots[s.id].approved)) ||
+          (num === 3 && state.stage3Done) ||
+          (num === 4 && state.cleared);
+        return `<div class="step-pill ${isActive ? "active" : ""} ${isDone ? "done" : ""}" onclick="goStage(${num})">${label}</div>`;
+      }).join("");
     }
 
-    // =========================================================================
-    // タイマー
-    // =========================================================================
-    function formatDuration(ms) {
-      const totalSec = Math.max(0, Math.floor(ms / 1000));
-      const min = String(Math.floor(totalSec / 60)).padStart(2, "0");
-      const sec = String(totalSec % 60).padStart(2, "0");
-      return `${min}:${sec}`;
+    function goStage(num) {
+      state.stage = num;
+      saveState();
+      render();
     }
 
-    function updateTimer() {
-      const el = document.getElementById("timerDisplay");
-      if (!el) return;
-      if (state.currentStage === 5 && state.clearTimeMs != null) {
-        el.textContent = formatDuration(state.clearTimeMs);
+    function render() {
+      renderStepper();
+      const container = document.getElementById("stageContainer");
+      if (state.stage === 1) container.innerHTML = renderStage1();
+      else if (state.stage === 2) container.innerHTML = renderStage2();
+      else if (state.stage === 3) container.innerHTML = renderStage3();
+      else container.innerHTML = renderStage4();
+    }
+
+    function renderStage1() {
+      const questionsHtml = STAGE1_QUIZ.map((item, qIdx) => {
+        const chosen = state.answers[qIdx];
+        const choicesHtml = item.choices.map((c, cIdx) => `
+          <button class="choice-btn ${chosen === cIdx ? "selected" : ""}" onclick="selectAnswer(${qIdx}, ${cIdx})">
+            ${c}
+          </button>
+        `).join("");
+        return `
+          <div class="q-box">
+            <div class="q-title">${item.q}</div>
+            <div class="choices">${choicesHtml}</div>
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="badge">STAGE 1</div>
+        <h2 style="margin:0 0 6px;">Webクイズ（全5問）</h2>
+        <p class="sub" style="margin-bottom:14px;">5問すべてに正解すると第2ステージへ進めます。</p>
+        ${questionsHtml}
+        <div class="row">
+          <button class="primary" onclick="checkStage1()">回答を送信する</button>
+          ${state.stage1Done ? `<button class="secondary" onclick="goStage(2)">第2ステージへ進む →</button>` : ""}
+        </div>
+        ${state.stage1Msg ? `<div class="msg ${state.stage1Done ? "ok" : "err"}">${state.stage1Msg}</div>` : ""}
+      `;
+    }
+
+    function selectAnswer(qIdx, cIdx) {
+      state.answers[qIdx] = cIdx;
+      saveState();
+      render();
+    }
+
+    function checkStage1() {
+      const unanswered = STAGE1_QUIZ.some((_, idx) => state.answers[idx] === undefined);
+      if (unanswered) {
+        state.stage1Msg = "未回答の問題があります。5問すべて選んでください。";
+        saveState();
+        render();
         return;
       }
-      el.textContent = formatDuration(Date.now() - state.startTime);
-    }
-
-    // =========================================================================
-    // 画面遷移
-    // =========================================================================
-    function renderStageView() {
-      const map = {
-        1: "stage1",
-        2: "stage2",
-        3: "stage3",
-        4: "stage4",
-        5: "stageClear"
-      };
-      Object.entries(map).forEach(([num, id]) => {
-        const el = document.getElementById(id);
-        if (!el) return;
-        el.classList.toggle("hidden", Number(num) !== state.currentStage);
-      });
-
-      const badge = document.getElementById("stageBadge");
-      badge.textContent = state.currentStage <= 4 ? `STAGE ${state.currentStage} / 4` : "CLEARED";
-
-      for (let i = 1; i <= 4; i++) {
-        const bar = document.getElementById(`prog${i}`);
-        if (!bar) continue;
-        if (i <= state.currentStage || state.currentStage === 5) {
-          bar.className = "h-1.5 rounded-full bg-[#00f0ff] shadow-[0_0_8px_rgba(0,240,255,0.65)] transition-all duration-300";
-        } else {
-          bar.className = "h-1.5 rounded-full bg-slate-800 transition-all duration-300";
-        }
-      }
-
-      if (state.currentStage === 5 && state.clearTimeMs != null) {
-        document.getElementById("clearTimeText").textContent = formatDuration(state.clearTimeMs);
-      }
-
-      window.scrollTo({ top: 0, behavior: "smooth" });
-    }
-
-    function goToStage(stageNum) {
-      state.currentStage = stageNum;
-      saveState();
-      renderStageView();
-    }
-
-    // =========================================================================
-    // 第1段階の描画
-    // =========================================================================
-    function renderStage1() {
-      const container = document.getElementById("s1QuestionsContainer");
-      const slotsEl = document.getElementById("s1KeywordSlots");
-      const revealedEl = document.getElementById("s1KeywordsRevealed");
-      const progressText = document.getElementById("s1ProgressText");
-      const nextBtn = document.getElementById("toStage2Btn");
-      const nextHint = document.getElementById("s1NextHint");
-
-      const allChars = [];
-      STAGE1_QUESTIONS.forEach((q) => {
-        const solved = Boolean(state.s1Solved[q.id]);
-        q.chars.forEach((ch) => allChars.push({ ch, solved }));
-      });
-
-      slotsEl.innerHTML = allChars.map(({ ch, solved }) => `
-        <span class="w-8 h-9 sm:w-9 sm:h-10 rounded-lg flex items-center justify-center text-sm sm:text-base font-bold border ${
-          solved
-            ? "bg-cyan-950/90 border-[#00f0ff] text-[#00f0ff] shadow-[0_0_10px_rgba(0,240,255,0.3)]"
-            : "bg-slate-900/70 border-slate-700 text-slate-600"
-        }">${solved ? ch : "・"}</span>
-      `).join("");
-
-      const solvedCount = STAGE1_QUESTIONS.filter((q) => state.s1Solved[q.id]).length;
-      progressText.textContent = `${solvedCount} / ${STAGE1_QUESTIONS.length} 問正解`;
-
-      if (solvedCount === STAGE1_QUESTIONS.length) {
-        revealedEl.classList.remove("hidden");
-        nextBtn.disabled = false;
-        nextHint.textContent = "全5問クリア！3つの探索場所が確定しました。";
-        nextHint.className = "text-sm text-[#00f0ff] font-semibold";
+      const correctCount = STAGE1_QUIZ.reduce((acc, item, idx) => acc + (state.answers[idx] === item.answer ? 1 : 0), 0);
+      if (correctCount === STAGE1_QUIZ.length) {
+        state.stage1Done = true;
+        state.stage1Msg = `全問正解（${correctCount}/5）！第2ステージが解放されました。`;
+        state.stage = 2;
       } else {
-        revealedEl.classList.add("hidden");
-        nextBtn.disabled = true;
-        nextHint.textContent = "5問すべてに正解すると、第2ステージへのゲートが開きます。";
-        nextHint.className = "text-sm text-slate-400";
+        state.stage1Msg = `正解数は ${correctCount}/5 です。見直して再挑戦しよう！`;
       }
-
-      container.innerHTML = "";
-      STAGE1_QUESTIONS.forEach((q) => {
-        const solved = Boolean(state.s1Solved[q.id]);
-        const card = document.createElement("div");
-        card.className = `glass-panel rounded-2xl p-5 ${solved ? "border-[#00f0ff]/60" : ""}`;
-
-        card.innerHTML = `
-          <div class="flex items-start justify-between gap-2 mb-2">
-            <h3 class="text-base font-bold text-slate-100">${q.title}</h3>
-            <span class="shrink-0 text-[11px] font-sans px-2 py-0.5 rounded-full ${
-              solved ? "bg-cyan-500/20 text-[#00f0ff] border border-[#00f0ff]/50" : "bg-slate-800 text-slate-400"
-            }">${solved ? "正解済" : "未回答"}</span>
-          </div>
-          <p class="text-sm text-slate-300 leading-relaxed mb-3">${q.prompt}</p>
-          ${solved ? `
-            <div class="p-3.5 rounded-xl bg-cyan-950/55 border border-cyan-400/40 space-y-1.5">
-              <p class="text-xs font-sans text-[#00f0ff] font-bold">
-                解放された文字：${q.chars.map((c) => `「${c}」`).join(" ")}
-              </p>
-              <p class="text-xs text-slate-200 leading-relaxed">${q.explanation}</p>
-            </div>
-          ` : `
-            <form class="flex flex-col sm:flex-row gap-2">
-              <input type="text" placeholder="答えを入力" autocomplete="off" class="cyber-input flex-1 px-3.5 py-2.5 rounded-xl text-sm">
-              <button type="submit" class="cyber-btn px-5 py-2.5 rounded-xl text-sm font-bold text-white shrink-0">決定</button>
-            </form>
-            <p class="s1-msg text-xs text-rose-400 mt-2 min-h-[1rem]"></p>
-          `}
-        `;
-
-        if (!solved) {
-          const form = card.querySelector("form");
-          const input = form.querySelector("input");
-          const msg = card.querySelector(".s1-msg");
-          form.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const val = normalizeInput(input.value);
-            if (!val) {
-              msg.textContent = "答えを入力してください。";
-              return;
-            }
-            const ok = q.answers.some((ans) => normalizeInput(ans) === val);
-            if (ok) {
-              state.s1Solved[q.id] = true;
-              saveState();
-              renderStage1();
-            } else {
-              msg.textContent = "不正解です。もう一度確認してみてください。";
-            }
-          });
-        }
-
-        container.appendChild(card);
-      });
+      saveState();
+      render();
     }
 
-    // =========================================================================
-    // 第2段階の描画
-    // =========================================================================
     function renderStage2() {
-      const container = document.getElementById("s2SpotsContainer");
-      const summaryBox = document.getElementById("s2SummaryBox");
-
-      const allSolved = STAGE2_DATA.every((spot) => Boolean(state.s2Solved[spot.id]));
-      summaryBox.classList.toggle("hidden", !allSolved);
-
-      container.innerHTML = "";
-      STAGE2_DATA.forEach((spot) => {
-        const unlocked = Boolean(state.s2Unlocked[spot.id]);
-        const solved = Boolean(state.s2Solved[spot.id]);
-
-        const card = document.createElement("div");
-        card.className = `glass-panel rounded-2xl p-5 sm:p-6 space-y-4 ${solved ? "border-[#00f0ff]/75" : ""}`;
-
-        let bodyHtml = "";
-        if (!unlocked) {
-          bodyHtml = `
-            <form class="s2-keyword-form space-y-2.5">
-              <div class="flex flex-col sm:flex-row gap-2">
-                <input
-                  type="text"
-                  autocomplete="off"
-                  autocapitalize="none"
-                  placeholder="現地キーワードを入力"
-                  class="cyber-input flex-1 px-3.5 py-2.5 rounded-xl text-sm"
-                >
-                <button type="submit" class="cyber-btn px-6 py-2.5 rounded-xl text-sm font-bold text-white shrink-0">
-                  決定
-                </button>
-              </div>
-              <p class="s2-msg text-xs text-rose-400 min-h-[1rem]"></p>
-            </form>
-          `;
-        } else {
-          bodyHtml = `
-            <div class="p-4 rounded-xl bg-slate-950/80 border border-cyan-400/35 space-y-2 fade-in">
-              <p class="text-[11px] font-sans tracking-widest text-[#00f0ff] font-bold uppercase">CHALLENGE MISSION</p>
-              <p class="text-sm sm:text-base text-slate-100 leading-relaxed font-semibold">${spot.mission}</p>
+      const spotsHtml = STAGE2_SPOTS.map(spot => {
+        const st = state.spots[spot.id];
+        return `
+          <div class="spot-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${spot.name}</strong>
+              <span class="badge" style="margin:0;">${spot.clueNo}</span>
             </div>
-            <button
-              type="button"
-              ${solved ? "disabled" : ""}
-              class="s2-approve-btn cyber-btn w-full py-3.5 rounded-xl text-sm sm:text-base font-bold text-white tracking-wider"
-            >
-              ${solved ? "ミッション成功（司会者承認済み）" : "ミッション成功（司会者承認）"}
-            </button>
-            ${solved ? `
-              <div class="greek-glow rounded-xl p-4 sm:p-5 text-center fade-in">
-                <p class="text-[11px] font-sans text-cyan-200 tracking-widest mb-1">
-                  ${spot.name} — ${spot.clueLabel}
-                </p>
-                <p class="text-3xl sm:text-4xl font-bold tracking-[0.22em] text-white">
-                  ${spot.greek}
-                </p>
+            <p class="sub" style="margin:8px 0;">${spot.mission}</p>
+            <div class="row">
+              <input type="text" id="kw-${spot.id}" placeholder="キーワードを入力" />
+              <button class="primary" onclick="checkSpotKeyword('${spot.id}')">確認</button>
+            </div>
+            ${st.msg ? `<div class="msg ${st.unlocked ? "ok" : "err"}">${st.msg}</div>` : ""}
+            ${st.unlocked && !st.approved ? `
+              <div class="row">
+                <button class="secondary" onclick="openModModal('${spot.id}')">司会者承認を受ける</button>
               </div>
             ` : ""}
-          `;
-        }
-
-        card.innerHTML = `
-          <div class="flex items-center justify-between gap-2">
-            <h3 class="text-lg font-bold text-[#00f0ff] flex items-center gap-2">
-              <span>${spot.icon}</span>
-              <span>${spot.label} ${spot.name}</span>
-            </h3>
-            <span class="text-[11px] font-sans px-2.5 py-0.5 rounded-full ${
-              solved
-                ? "bg-cyan-500/20 text-[#00f0ff] border border-[#00f0ff]/60"
-                : unlocked
-                  ? "bg-amber-500/20 text-amber-300 border border-amber-400/50"
-                  : "bg-slate-800 text-slate-400"
-            }">${solved ? "承認済" : unlocked ? "挑戦中" : "未開示"}</span>
+            ${st.approved ? `
+              <div class="clue-box">
+                <div class="clue-label">${spot.name} — ${spot.clueNo}</div>
+                <div class="clue-greek">${spot.greek}</div>
+              </div>
+            ` : ""}
           </div>
-          ${bodyHtml}
         `;
+      }).join("");
 
-        const kwForm = card.querySelector(".s2-keyword-form");
-        if (kwForm) {
-          const input = kwForm.querySelector("input");
-          const msg = kwForm.querySelector(".s2-msg");
-          kwForm.addEventListener("submit", (e) => {
-            e.preventDefault();
-            const val = normalizeKeyword(input.value);
-            if (!val) {
-              msg.textContent = "キーワードを入力してください。";
-              return;
-            }
-            if (val === normalizeKeyword(spot.keyword)) {
-              state.s2Unlocked[spot.id] = true;
-              saveState();
-              renderStage2();
-            } else {
-              msg.textContent = "キーワードが違います。もう一度確認してみてください。";
-            }
-          });
-        }
-
-        const approveBtn = card.querySelector(".s2-approve-btn");
-        if (approveBtn && !solved) {
-          approveBtn.addEventListener("click", () => {
-            pendingApproveSpotId = spot.id;
-            document.getElementById("approveModal").classList.remove("hidden");
-          });
-        }
-
-        container.appendChild(card);
-      });
+      const allApproved = STAGE2_SPOTS.every(s => state.spots[s.id].approved);
+      return `
+        <div class="badge">STAGE 2</div>
+        <h2 style="margin:0 0 6px;">場所別チャレンジ</h2>
+        <p class="sub" style="margin-bottom:14px;">キーワードを入力し、司会者の承認で手がかり①〜③を解放しよう。</p>
+        <div class="spot-grid">${spotsHtml}</div>
+        <div class="row" style="margin-top:16px;">
+          <button class="primary" onclick="goStage(3)" ${allApproved ? "" : "disabled style='opacity:0.5;'"}>第3ステージへ進む →</button>
+        </div>
+      `;
     }
 
-    // =========================================================================
-    // クリア演出
-    // =========================================================================
-    function launchConfetti() {
-      const colors = ["#00f0ff", "#3b82f6", "#67e8f9", "#f8fafc", "#818cf8"];
-      for (let i = 0; i < 48; i++) {
-        const piece = document.createElement("div");
-        piece.className = "confetti";
-        piece.style.left = `${Math.random() * 100}vw`;
-        piece.style.backgroundColor = colors[i % colors.length];
-        piece.style.animationDuration = `${2.4 + Math.random() * 2.2}s`;
-        piece.style.animationDelay = `${Math.random() * 0.8}s`;
-        document.body.appendChild(piece);
-        setTimeout(() => piece.remove(), 5500);
+    function checkSpotKeyword(spotId) {
+      const spot = STAGE2_SPOTS.find(s => s.id === spotId);
+      const input = document.getElementById(`kw-${spotId}`);
+      const val = (input ? input.value : "").trim();
+      if (val === spot.keyword) {
+        state.spots[spotId].unlocked = true;
+        state.spots[spotId].msg = "キーワード一致！司会者承認ボタンを押してください。";
+      } else {
+        state.spots[spotId].msg = "キーワードが一致しません。場所のヒントを再確認してください。";
       }
+      saveState();
+      render();
     }
 
-    // =========================================================================
-    // イベント登録
-    // =========================================================================
-    function bindEvents() {
-      document.getElementById("toStage2Btn").addEventListener("click", () => goToStage(2));
-      document.getElementById("toStage3Btn").addEventListener("click", () => goToStage(3));
-      document.getElementById("toStage4Btn").addEventListener("click", () => goToStage(4));
-
-      // 第1段階スキップ（確認用）
-      document.getElementById("adminSkipS1Btn").addEventListener("click", () => {
-        STAGE1_QUESTIONS.forEach((q) => { state.s1Solved[q.id] = true; });
-        saveState();
-        renderStage1();
-        goToStage(2);
-      });
-
-      // 最終認証
-      document.getElementById("finalAuthForm").addEventListener("submit", (e) => {
-        e.preventDefault();
-        const input = document.getElementById("finalPasswordInput");
-        const msg = document.getElementById("finalAuthMsg");
-        const val = normalizeInput(input.value);
-
-        if (!val) {
-          msg.textContent = "パスワードを入力してください。";
-          msg.className = "text-center text-sm text-rose-400 min-h-[1.25rem]";
-          return;
-        }
-        if (val === normalizeInput(FINAL_PASSWORD)) {
-          msg.textContent = "認証成功！";
-          msg.className = "text-center text-sm text-[#00f0ff] font-bold min-h-[1.25rem]";
-          state.clearTimeMs = Date.now() - state.startTime;
-          saveState();
-          setTimeout(() => {
-            goToStage(5);
-            launchConfetti();
-          }, 400);
-        } else {
-          msg.textContent = "認証失敗。ギリシア語発音表と照らし合わせてみてください。";
-          msg.className = "text-center text-sm text-rose-400 min-h-[1.25rem]";
-        }
-      });
-
-      // 司会者承認モーダル
-      const approveModal = document.getElementById("approveModal");
-      document.getElementById("cancelApproveBtn").addEventListener("click", () => {
-        pendingApproveSpotId = null;
-        approveModal.classList.add("hidden");
-      });
-      document.getElementById("confirmApproveBtn").addEventListener("click", () => {
-        if (pendingApproveSpotId) {
-          state.s2Solved[pendingApproveSpotId] = true;
-          pendingApproveSpotId = null;
-          saveState();
-          renderStage2();
-        }
-        approveModal.classList.add("hidden");
-      });
-
-      // 運営リセットモーダル
-      const resetModal = document.getElementById("resetModal");
-      document.getElementById("resetBtn").addEventListener("click", () => {
-        resetModal.classList.remove("hidden");
-      });
-      document.getElementById("cancelResetBtn").addEventListener("click", () => {
-        resetModal.classList.add("hidden");
-      });
-      document.getElementById("confirmResetBtn").addEventListener("click", () => {
-        try { localStorage.removeItem(STORAGE_KEY); } catch (e) {}
-        state = createInitialState();
-        saveState();
-        resetModal.classList.add("hidden");
-        renderStage1();
-        renderStage2();
-        renderStageView();
-        updateTimer();
-      });
+    function openModModal(spotId) {
+      const spot = STAGE2_SPOTS.find(s => s.id === spotId);
+      pendingSpotId = spotId;
+      document.getElementById("modDesc").textContent = `${spot.name}（${spot.clueNo}）のミッション達成を司会者が確認しましたか？`;
+      document.getElementById("modModal").classList.add("open");
     }
 
-    // 初期化
-    window.onload = function () {
-      bindEvents();
-      renderStage1();
-      renderStage2();
-      renderStageView();
-      updateTimer();
-      setInterval(updateTimer, 1000);
-    };
+    function closeModModal() {
+      pendingSpotId = null;
+      document.getElementById("modModal").classList.remove("open");
+    }
+
+    function confirmModApproval() {
+      if (!pendingSpotId) return;
+      state.spots[pendingSpotId].approved = true;
+      state.spots[pendingSpotId].msg = "承認完了！手がかりが解放されました。";
+      saveState();
+      closeModModal();
+      render();
+    }
+
+    function renderStage3() {
+      return `
+        <div class="badge">STAGE 3</div>
+        <h2 style="margin:0 0 6px;">フォトミッション：来年の抱負</h2>
+        <p class="sub">チームで「来年の抱負」がわかる写真を撮ろう。詰まったら司会者の元へ行ってヒントを受け取ってください。</p>
+        <div class="row" style="margin-top:14px;">
+          <button class="primary" onclick="completeStage3()">撮影完了（次へ）</button>
+          <button class="secondary" onclick="showStage3Hint()">手がかりを受け取る</button>
+        </div>
+        ${state.stage3Msg ? `<div class="msg ${state.stage3Done ? "ok" : "warn"}">${state.stage3Msg}</div>` : ""}
+      `;
+    }
+
+    function showStage3Hint() {
+      state.stage3Msg = "ヒント：司会者から受け取った合言葉カードを確認し、第4ステージで入力しよう。";
+      saveState();
+      render();
+    }
+
+    function completeStage3() {
+      state.stage3Done = true;
+      state.stage3Msg = "第3ステージ完了！第4ステージへ進みます。";
+      state.stage = 4;
+      saveState();
+      render();
+    }
+
+    function renderStage4() {
+      return `
+        <div class="badge">STAGE 4</div>
+        <h2 style="margin:0 0 6px;">最終認証</h2>
+        <p class="sub">集めた手がかりから導かれる最終キーワードを入力してください。</p>
+        <div class="row">
+          <input type="text" id="finalInput" placeholder="最終キーワードを入力" />
+          <button class="primary" onclick="checkFinal()">認証する</button>
+        </div>
+        ${state.finalMsg ? `<div class="msg ${state.cleared ? "ok" : "err"}">${state.finalMsg}</div>` : ""}
+        ${state.cleared ? `
+          <div class="clue-box" style="margin-top:16px;">
+            <div class="clue-label">CLEAR!</div>
+            <div style="margin-top:6px;">おめでとうございます！消えた単位を取り戻しました。司会者に画面を見せてください。</div>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function checkFinal() {
+      const input = document.getElementById("finalInput");
+      const val = (input ? input.value : "").trim().toLowerCase();
+      if (val === "fukuin") {
+        state.cleared = true;
+        state.finalMsg = "認証成功！クリアです。";
+      } else {
+        state.cleared = false;
+        state.finalMsg = "キーワードが異なります。もう一度確認してください。";
+      }
+      saveState();
+      render();
+    }
+
+    render();
   </script>
 </body>
 </html>
