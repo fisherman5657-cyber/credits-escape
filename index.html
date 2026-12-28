@@ -17,20 +17,22 @@
       --warn: #fbbf24;
       --err: #fb7185;
       --border: rgba(34, 211, 238, 0.25);
+      --font-mincho: "Shippori Mincho", "Yu Mincho", "Hiragino Mincho ProN", "MS PMincho", serif;
     }
     * { box-sizing: border-box; }
     body {
       margin: 0;
-      font-family: -apple-system, BlinkMacSystemFont, "Hiragino Sans", "Yu Gothic", sans-serif;
+      font-family: var(--font-mincho);
       background: radial-gradient(circle at top, #12263f 0%, var(--bg) 60%);
       color: var(--text);
       min-height: 100vh;
       padding: 16px;
+      line-height: 1.7;
     }
     .app { max-width: 720px; margin: 0 auto; }
     .header {
       border: 1px solid var(--border);
-      background: rgba(15, 27, 45, 0.9);
+      background: rgba(15, 27, 45, 0.92);
       border-radius: 16px;
       padding: 18px 20px;
       margin-bottom: 16px;
@@ -45,9 +47,19 @@
       padding: 3px 10px;
       border-radius: 999px;
       margin-bottom: 8px;
+      letter-spacing: 0.06em;
     }
-    h1 { margin: 0 0 6px; font-size: 22px; }
+    h1, h2, h3 {
+      font-family: var(--font-mincho);
+      letter-spacing: 0.04em;
+    }
+    h1 { margin: 0 0 6px; font-size: 23px; }
     .sub { margin: 0; color: var(--muted); font-size: 14px; }
+    .team-tag {
+      margin-top: 10px;
+      font-size: 13px;
+      color: var(--cyan);
+    }
     .stepper {
       display: grid;
       grid-template-columns: repeat(4, 1fr);
@@ -63,6 +75,7 @@
       border: 1px solid transparent;
       color: var(--muted);
       cursor: pointer;
+      user-select: none;
     }
     .step-pill.active {
       color: var(--bg);
@@ -73,12 +86,25 @@
       border-color: var(--ok);
       color: var(--ok);
     }
+    .step-pill.locked {
+      opacity: 0.45;
+      cursor: not-allowed;
+    }
     .card {
-      background: rgba(15, 27, 45, 0.92);
+      background: rgba(15, 27, 45, 0.94);
       border: 1px solid var(--border);
       border-radius: 16px;
       padding: 20px;
       margin-bottom: 16px;
+    }
+    .prologue-text {
+      background: var(--panel-2);
+      border-left: 3px solid var(--cyan);
+      border-radius: 10px;
+      padding: 16px;
+      margin: 14px 0 18px;
+      font-size: 15px;
+      line-height: 1.9;
     }
     .q-box {
       background: var(--panel-2);
@@ -87,8 +113,8 @@
       padding: 14px;
       margin-bottom: 12px;
     }
-    .q-title { font-weight: 700; margin-bottom: 8px; font-size: 15px; line-height: 1.5; }
-    .q-note { font-size: 13px; color: var(--muted); margin-bottom: 10px; line-height: 1.6; }
+    .q-title { font-weight: 700; margin-bottom: 8px; font-size: 15px; }
+    .q-note { font-size: 13px; color: var(--muted); margin-bottom: 10px; }
     .choices { display: grid; gap: 8px; }
     .choice-btn {
       text-align: left;
@@ -97,6 +123,7 @@
       border: 1px solid var(--border);
       background: var(--panel);
       color: var(--text);
+      font-family: var(--font-mincho);
       font-size: 14px;
       cursor: pointer;
     }
@@ -105,7 +132,13 @@
       border-color: var(--cyan);
       box-shadow: 0 0 0 1px var(--cyan);
     }
-    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; }
+    .row { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 10px; align-items: center; }
+    label.field-label {
+      display: block;
+      font-size: 13px;
+      color: var(--muted);
+      margin-bottom: 6px;
+    }
     input[type="text"] {
       flex: 1;
       min-width: 180px;
@@ -114,6 +147,7 @@
       border: 1px solid var(--border);
       background: var(--bg);
       color: var(--text);
+      font-family: var(--font-mincho);
       font-size: 15px;
     }
     button.primary {
@@ -122,8 +156,13 @@
       border: none;
       background: var(--cyan);
       color: var(--bg);
+      font-family: var(--font-mincho);
       font-weight: 700;
       cursor: pointer;
+    }
+    button.primary:disabled {
+      opacity: 0.45;
+      cursor: not-allowed;
     }
     button.secondary {
       padding: 10px 14px;
@@ -131,6 +170,7 @@
       border: 1px solid var(--border);
       background: var(--panel-2);
       color: var(--text);
+      font-family: var(--font-mincho);
       cursor: pointer;
     }
     .spot-grid { display: grid; gap: 12px; }
@@ -140,6 +180,13 @@
       border-radius: 12px;
       padding: 14px;
     }
+    .mission-box {
+      margin-top: 10px;
+      padding: 12px;
+      border-radius: 10px;
+      background: rgba(34, 211, 238, 0.12);
+      border: 1px solid rgba(34, 211, 238, 0.45);
+    }
     .clue-box {
       margin-top: 10px;
       padding: 12px;
@@ -148,7 +195,23 @@
       border: 1px solid rgba(52, 211, 153, 0.45);
     }
     .clue-label { font-size: 12px; color: var(--ok); font-weight: 700; }
-    .clue-greek { font-size: 20px; letter-spacing: 0.08em; margin-top: 4px; }
+    .greek-parts {
+      display: flex;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-top: 6px;
+    }
+    .greek-chip {
+      padding: 6px 14px;
+      border-radius: 8px;
+      background: var(--panel);
+      border: 1px solid rgba(52, 211, 153, 0.55);
+      color: var(--text);
+      font-family: var(--font-mincho);
+      font-size: 20px;
+      letter-spacing: 0.08em;
+      font-weight: 700;
+    }
     .msg { margin-top: 10px; font-size: 14px; }
     .ok { color: var(--ok); }
     .err { color: var(--err); }
@@ -188,14 +251,18 @@
     <div class="header">
       <div class="badge">CAMPUS ESCAPE / MYSTERY</div>
       <h1>消えた単位を取り戻せ！</h1>
-      <p class="sub">4つのステージを突破して、最終認証キーワードにたどり着こう。</p>
+      <p class="sub">全4段階の謎解きと探索を順番に突破して、単位を取り戻そう。</p>
+      <div class="team-tag" id="teamDisplay"></div>
       <div class="stepper" id="stepper"></div>
     </div>
 
     <div class="card" id="stageContainer"></div>
 
     <div class="card footer-tools">
-      <span>詰まったら司会者（運営）に声をかけてください。</span>
+      <div class="row" style="margin-top:0;">
+        <button class="secondary" onclick="goPrologue()">プロローグへ戻る</button>
+        <span>詰まったら司会者（運営）に声をかけてください。</span>
+      </div>
       <button class="secondary" onclick="resetProgress()">運営リセット</button>
     </div>
   </div>
@@ -212,7 +279,7 @@
   </div>
 
   <script>
-    const STORAGE_KEY = "credits_escape_state_v3";
+    const STORAGE_KEY = "credits_escape_state_v10";
 
     const STAGE1_QUIZ = [
       {
@@ -237,13 +304,13 @@
       {
         type: "text",
         q: "Q3. いぬ=1 とり=4 うさぎ=1 ねこ=0 うま=？ うまに当てはまる数字は？",
-        placeholder: "数字を入力（例：4）",
+        placeholder: "数字を入力",
         accept: ["4", "４", "よん", "ヨン"]
       },
       {
         type: "text",
         q: "Q4. 「舌＝3、目＝4、鼻＝？」？に入る数字は何？",
-        placeholder: "数字を入力（例：9）",
+        placeholder: "数字を入力",
         accept: ["9", "９", "きゅう", "キュウ"]
       },
       {
@@ -265,40 +332,46 @@
         name: "台所",
         clueNo: "手がかり①",
         keyword: "この福音をともに",
-        mission: "台所にあるメモを確認し、キーワードを入力したら司会者の承認を受けよう。",
-        greek: "Α · ΕΥΑΓΓΕΛΙΟΝ"
+        mission: "だしかよんちゃんとあっちむいてほいをして3回先に勝ったら成功！",
+        greekParts: ["εὐαγ"]
       },
       {
         id: "desk",
         name: "机",
         clueNo: "手がかり②",
         keyword: "chu4",
-        mission: "机の周辺を調べて合言葉を特定し、司会者承認で手がかりを解放しよう。",
-        greek: "Β · ΛΟΓΟΣ"
+        mission: "以心伝心せよ！お題の答えをグループ全員で一致させられたら成功！（3回目以降のチャレンジは5/7人揃ってたら成功）",
+        greekParts: ["γέ"]
       },
       {
         id: "shoes",
         name: "靴箱",
         clueNo: "手がかり③",
         keyword: "0748164",
-        mission: "靴箱の数字コードを入力し、司会者承認で最後の手がかりを受け取ろう。",
-        greek: "Γ · ΠΙΣΤΙΣ"
+        mission: "4文字の言葉を完成させろ！！グループメンバー全員が制限時間内に完成させられたら成功！",
+        greekParts: ["λιον"]
       }
     ];
 
+    const FINAL_PASSWORD_6 = "fukuin";
+
     const defaultState = () => ({
+      started: false,
+      teamName: "",
+      prologueMsg: "",
       stage: 1,
       stage1Done: false,
       answers: {},
       textAnswers: {},
-      stage1Msg: "",
+      qStatus: {},
       spots: {
-        kitchen: { unlocked: false, approved: false, msg: "" },
-        desk: { unlocked: false, approved: false, msg: "" },
-        shoes: { unlocked: false, approved: false, msg: "" }
+        kitchen: { unlocked: false, approved: false, kwInput: "", msg: "" },
+        desk: { unlocked: false, approved: false, kwInput: "", msg: "" },
+        shoes: { unlocked: false, approved: false, kwInput: "", msg: "" }
       },
       stage3Done: false,
       stage3Msg: "",
+      finalInput: "",
       finalMsg: "",
       cleared: false
     });
@@ -308,4 +381,425 @@
 
     function loadState() {
       try {
-        const raw = localStorage.getItem(
+        const raw = localStorage.getItem(STORAGE_KEY);
+        const parsed = raw ? JSON.parse(raw) : {};
+        const base = defaultState();
+        return {
+          ...base,
+          ...parsed,
+          answers: { ...base.answers, ...(parsed.answers || {}) },
+          textAnswers: { ...base.textAnswers, ...(parsed.textAnswers || {}) },
+          qStatus: { ...base.qStatus, ...(parsed.qStatus || {}) },
+          spots: {
+            kitchen: { ...base.spots.kitchen, ...((parsed.spots && parsed.spots.kitchen) || {}) },
+            desk: { ...base.spots.desk, ...((parsed.spots && parsed.spots.desk) || {}) },
+            shoes: { ...base.spots.shoes, ...((parsed.spots && parsed.spots.shoes) || {}) }
+          }
+        };
+      } catch {
+        return defaultState();
+      }
+    }
+
+    function saveState() {
+      localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+    }
+
+    function resetProgress() {
+      if (!confirm("進行状況をリセットしますか？")) return;
+      state = defaultState();
+      saveState();
+      render();
+    }
+
+    function escapeAttr(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/"/g, "&quot;")
+        .replace(/'/g, "&#39;")
+        .replace(/</g, "&lt;");
+    }
+
+    function canAccessStage(num) {
+      if (!state.started) return false;
+      if (num === 1) return true;
+      if (num === 2) return state.stage1Done;
+      if (num === 3) return state.stage1Done && STAGE2_SPOTS.every(s => state.spots[s.id].approved);
+      if (num === 4) return state.stage1Done && STAGE2_SPOTS.every(s => state.spots[s.id].approved) && state.stage3Done;
+      return false;
+    }
+
+    function goPrologue() {
+      state.started = false;
+      saveState();
+      render();
+    }
+
+    function startEscape() {
+      const name = (state.teamName || "").trim();
+      if (!name) {
+        state.prologueMsg = "チーム名を入力してください。";
+        saveState();
+        render();
+        return;
+      }
+      state.teamName = name;
+      state.started = true;
+      state.prologueMsg = "";
+      if (!canAccessStage(state.stage)) state.stage = 1;
+      saveState();
+      render();
+    }
+
+    function goStage(num) {
+      if (!canAccessStage(num)) return;
+      state.stage = num;
+      saveState();
+      render();
+    }
+
+    function renderTeamHeader() {
+      const el = document.getElementById("teamDisplay");
+      el.textContent = state.teamName ? `チーム名：${state.teamName}` : "";
+    }
+
+    function renderStepper() {
+      const labels = ["第1段階: クイズ", "第2段階: 探索", "第3段階: 抱負", "第4段階: 認証"];
+      const el = document.getElementById("stepper");
+      el.innerHTML = labels.map((label, idx) => {
+        const num = idx + 1;
+        const unlocked = canAccessStage(num);
+        const isActive = state.started && state.stage === num;
+        const isDone =
+          (num === 1 && state.stage1Done) ||
+          (num === 2 && STAGE2_SPOTS.every(s => state.spots[s.id].approved)) ||
+          (num === 3 && state.stage3Done) ||
+          (num === 4 && state.cleared);
+        const classes = [
+          "step-pill",
+          isActive ? "active" : "",
+          isDone ? "done" : "",
+          !unlocked ? "locked" : ""
+        ].filter(Boolean).join(" ");
+        const handler = unlocked ? `onclick="goStage(${num})"` : "";
+        return `<div class="${classes}" ${handler}>${label}</div>`;
+      }).join("");
+    }
+
+    function render() {
+      renderTeamHeader();
+      renderStepper();
+      const container = document.getElementById("stageContainer");
+      if (!state.started) {
+        container.innerHTML = renderPrologue();
+        return;
+      }
+      if (state.stage === 1) container.innerHTML = renderStage1();
+      else if (state.stage === 2) container.innerHTML = renderStage2();
+      else if (state.stage === 3) container.innerHTML = renderStage3();
+      else container.innerHTML = renderStage4();
+    }
+
+    function renderPrologue() {
+      return `
+        <div class="badge">PROLOGUE</div>
+        <h2 style="margin:0 0 6px;">プロローグ</h2>
+        <div class="prologue-text">
+          あともう少しで卒業する予定のよんちゃんの履修登録から大切な単位が消えてしまった。 全4段階の謎解きと探索を順番に突破し、最後に6文字のパスワードを入力して単位を取り戻そう。
+        </div>
+        <div>
+          <label class="field-label" for="teamNameInput">チーム名</label>
+          <div class="row" style="margin-top:0;">
+            <input
+              type="text"
+              id="teamNameInput"
+              value="${escapeAttr(state.teamName)}"
+              placeholder="チーム名を入力"
+              oninput="state.teamName = this.value; saveState();"
+            />
+            <button class="primary" onclick="startEscape()">スタート</button>
+          </div>
+        </div>
+        ${state.prologueMsg ? `<div class="msg err">${state.prologueMsg}</div>` : ""}
+      `;
+    }
+
+    function normalizeText(val) {
+      return String(val || "")
+        .trim()
+        .replace(/[Ａ-Ｚａ-ｚ０-９]/g, ch => String.fromCharCode(ch.charCodeAt(0) - 0xFEE0))
+        .toUpperCase()
+        .replace(/\s+/g, "");
+    }
+
+    function isQuizItemCorrect(item, qIdx) {
+      if (item.type === "text") {
+        const normalized = normalizeText(state.textAnswers[qIdx] || "");
+        return item.accept.map(normalizeText).includes(normalized);
+      }
+      return state.answers[qIdx] === item.answer;
+    }
+
+    function isQuizItemAnswered(item, qIdx) {
+      if (item.type === "text") {
+        return (state.textAnswers[qIdx] || "").trim().length > 0;
+      }
+      return state.answers[qIdx] !== undefined;
+    }
+
+    function renderStage1() {
+      const solvedCount = STAGE1_QUIZ.reduce((acc, item, idx) => acc + (state.qStatus[idx] === "ok" ? 1 : 0), 0);
+      const questionsHtml = STAGE1_QUIZ.map((item, qIdx) => {
+        const st = state.qStatus[qIdx];
+        let bodyHtml = "";
+        if (item.type === "text") {
+          const val = state.textAnswers[qIdx] || "";
+          bodyHtml = `
+            ${item.note ? `<div class="q-note">${item.note}</div>` : ""}
+            <input
+              type="text"
+              value="${escapeAttr(val)}"
+              placeholder="${escapeAttr(item.placeholder || "")}"
+              oninput="setTextAnswer(${qIdx}, this.value)"
+            />
+          `;
+        } else {
+          const chosen = state.answers[qIdx];
+          bodyHtml = `
+            <div class="choices">
+              ${item.choices.map((c, cIdx) => `
+                <button class="choice-btn ${chosen === cIdx ? "selected" : ""}" onclick="selectAnswer(${qIdx}, ${cIdx})">
+                  ${c}
+                </button>
+              `).join("")}
+            </div>
+          `;
+        }
+
+        const feedbackHtml = st === "ok"
+          ? `<div class="msg ok">正解！</div>`
+          : st === "err"
+            ? `<div class="msg err">不正解。もう一度考えて回答を送信してください。</div>`
+            : st === "empty"
+              ? `<div class="msg warn">回答を入力または選択してから送信してください。</div>`
+              : "";
+
+        return `
+          <div class="q-box">
+            <div class="q-title">${item.q}</div>
+            ${bodyHtml}
+            <div class="row">
+              <button class="secondary" onclick="submitQuestion(${qIdx})">回答を送信</button>
+            </div>
+            ${feedbackHtml}
+          </div>
+        `;
+      }).join("");
+
+      return `
+        <div class="badge">STAGE 1</div>
+        <h2 style="margin:0 0 6px;">Webクイズ（全5問）</h2>
+        <p class="sub" style="margin-bottom:14px;">問題ごとに回答を送信できます（何度でも再送信可能）。正解数：${solvedCount} / 5</p>
+        ${questionsHtml}
+        <div class="row" style="margin-top:16px;">
+          <button class="primary" onclick="goStage(2)" ${state.stage1Done ? "" : "disabled"}>第2ステージへ進む →</button>
+        </div>
+      `;
+    }
+
+    function selectAnswer(qIdx, cIdx) {
+      state.answers[qIdx] = cIdx;
+      saveState();
+      render();
+    }
+
+    function setTextAnswer(qIdx, val) {
+      state.textAnswers[qIdx] = val;
+      saveState();
+    }
+
+    function submitQuestion(qIdx) {
+      const item = STAGE1_QUIZ[qIdx];
+      if (!isQuizItemAnswered(item, qIdx)) {
+        state.qStatus[qIdx] = "empty";
+        saveState();
+        render();
+        return;
+      }
+      state.qStatus[qIdx] = isQuizItemCorrect(item, qIdx) ? "ok" : "err";
+      state.stage1Done = STAGE1_QUIZ.every((_, idx) => state.qStatus[idx] === "ok");
+      saveState();
+      render();
+    }
+
+    function renderStage2() {
+      const spotsHtml = STAGE2_SPOTS.map(spot => {
+        const st = state.spots[spot.id];
+        const partsHtml = spot.greekParts
+          .map(part => `<span class="greek-chip">${part}</span>`)
+          .join("");
+
+        return `
+          <div class="spot-card">
+            <div style="display:flex;justify-content:space-between;align-items:center;">
+              <strong>${spot.name}</strong>
+              <span class="badge" style="margin:0;">${spot.clueNo}</span>
+            </div>
+            <p class="sub" style="margin:8px 0;">キーワードを入力して正解するとミッションが表示されます。</p>
+            <div class="row">
+              <input
+                type="text"
+                value="${escapeAttr(st.kwInput || "")}"
+                placeholder="キーワードを入力"
+                oninput="setSpotKeywordInput('${spot.id}', this.value)"
+              />
+              <button class="primary" onclick="checkSpotKeyword('${spot.id}')">確認</button>
+            </div>
+            ${st.msg ? `<div class="msg ${st.unlocked ? "ok" : "err"}">${st.msg}</div>` : ""}
+            ${st.unlocked ? `
+              <div class="mission-box">
+                <div class="clue-label">ミッション</div>
+                <div style="margin-top:4px;">${spot.mission}</div>
+                ${!st.approved ? `
+                  <div class="row">
+                    <button class="primary" onclick="openModModal('${spot.id}')">成功</button>
+                  </div>
+                ` : ""}
+              </div>
+            ` : ""}
+            ${st.approved ? `
+              <div class="clue-box">
+                <div class="greek-parts">${partsHtml}</div>
+              </div>
+            ` : ""}
+          </div>
+        `;
+      }).join("");
+
+      const allApproved = STAGE2_SPOTS.every(s => state.spots[s.id].approved);
+      return `
+        <div class="badge">STAGE 2</div>
+        <h2 style="margin:0 0 6px;">場所別チャレンジ</h2>
+        <p class="sub" style="margin-bottom:14px;">キーワード入力 → ミッション表示 → 成功ボタンで手がかりを解放しよう。</p>
+        <div class="spot-grid">${spotsHtml}</div>
+        <div class="row" style="margin-top:16px;">
+          <button class="primary" onclick="goStage(3)" ${allApproved ? "" : "disabled"}>第3ステージへ進む →</button>
+        </div>
+      `;
+    }
+
+    function setSpotKeywordInput(spotId, val) {
+      state.spots[spotId].kwInput = val;
+      saveState();
+    }
+
+    function checkSpotKeyword(spotId) {
+      const spot = STAGE2_SPOTS.find(s => s.id === spotId);
+      const val = (state.spots[spotId].kwInput || "").trim();
+      if (val === spot.keyword) {
+        state.spots[spotId].unlocked = true;
+        state.spots[spotId].msg = "キーワード一致！ミッションを確認したら「成功」ボタンを押してください。";
+      } else {
+        state.spots[spotId].msg = "キーワードが一致しません。場所のヒントを再確認してください。";
+      }
+      saveState();
+      render();
+    }
+
+    function openModModal(spotId) {
+      const spot = STAGE2_SPOTS.find(s => s.id === spotId);
+      pendingSpotId = spotId;
+      document.getElementById("modDesc").textContent = `${spot.name}（${spot.clueNo}）のミッション成功を司会者が確認しましたか？`;
+      document.getElementById("modModal").classList.add("open");
+    }
+
+    function closeModModal() {
+      pendingSpotId = null;
+      document.getElementById("modModal").classList.remove("open");
+    }
+
+    function confirmModApproval() {
+      if (!pendingSpotId) return;
+      state.spots[pendingSpotId].approved = true;
+      state.spots[pendingSpotId].msg = "成功承認完了！";
+      saveState();
+      closeModModal();
+      render();
+    }
+
+    function renderStage3() {
+      return `
+        <div class="badge">STAGE 3</div>
+        <h2 style="margin:0 0 6px;">フォトミッション：来年の抱負</h2>
+        <p class="sub">チームで「来年の抱負」がわかる写真を撮ろう。詰まったら司会者の元へ行ってヒントを受け取ってください。</p>
+        <div class="row" style="margin-top:14px;">
+          <button class="primary" onclick="completeStage3()">撮影完了（次へ）</button>
+          <button class="secondary" onclick="showStage3Hint()">手がかりを受け取る</button>
+        </div>
+        ${state.stage3Msg ? `<div class="msg ${state.stage3Done ? "ok" : "warn"}">${state.stage3Msg}</div>` : ""}
+      `;
+    }
+
+    function showStage3Hint() {
+      state.stage3Msg = "ヒント：司会者から受け取った合言葉カードを確認し、第4ステージで6文字のパスワードを入力しよう。";
+      saveState();
+      render();
+    }
+
+    function completeStage3() {
+      state.stage3Done = true;
+      state.stage3Msg = "第3ステージ完了！第4ステージへ進みます。";
+      state.stage = 4;
+      saveState();
+      render();
+    }
+
+    function renderStage4() {
+      return `
+        <div class="badge">STAGE 4</div>
+        <h2 style="margin:0 0 6px;">最終認証</h2>
+        <p class="sub">集めた手がかりから導かれるアルファベット6文字のパスワードを入力してください。</p>
+        <div class="row">
+          <input
+            type="text"
+            maxlength="6"
+            value="${escapeAttr(state.finalInput)}"
+            placeholder="アルファベット6文字のパスワード"
+            oninput="state.finalInput = this.value; saveState();"
+          />
+          <button class="primary" onclick="checkFinal()">認証する</button>
+        </div>
+        ${state.finalMsg ? `<div class="msg ${state.cleared ? "ok" : "err"}">${state.finalMsg}</div>` : ""}
+        ${state.cleared ? `
+          <div class="clue-box" style="margin-top:16px;">
+            <div class="clue-label">CLEAR!</div>
+            <div style="margin-top:6px;">おめでとうございます！${escapeAttr(state.teamName)}の力で消えた単位を取り戻しました。司会者に画面を見せてください。</div>
+          </div>
+        ` : ""}
+      `;
+    }
+
+    function checkFinal() {
+      const val = (state.finalInput || "").trim().toLowerCase();
+      if (!/^[a-z]{6}$/.test(val)) {
+        state.cleared = false;
+        state.finalMsg = "アルファベット6文字で入力してください。";
+        saveState();
+        render();
+        return;
+      }
+      if (val === FINAL_PASSWORD_6) {
+        state.cleared = true;
+        state.finalMsg = "認証成功！クリアです。";
+      } else {
+        state.cleared = false;
+        state.finalMsg = "パスワードが異なります。もう一度確認してください。";
+      }
+      saveState();
+      render();
+    }
+
+    render();
+  </script>
+</body>
+</html>
